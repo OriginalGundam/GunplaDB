@@ -1,8 +1,7 @@
 import os
 from pathlib import Path
 
-# Load local .env settings when the file exists.
-# In production, settings can come from environment variables.
+# Load local environment settings.
 try:
     from dotenv import load_dotenv
 
@@ -10,6 +9,10 @@ try:
 except ImportError:
     pass
 
+# Cloud database connection.
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+
+# Local PostgreSQL connection.
 DATABASE_NAME = os.getenv("DATABASE_NAME", "gunpla_tracker")
 DATABASE_USER = os.getenv("DATABASE_USER", "postgres")
 DATABASE_PASSWORD = os.getenv("DATABASE_PASSWORD", "")

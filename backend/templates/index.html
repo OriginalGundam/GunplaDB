@@ -1,5 +1,11 @@
 <!doctype html>
 <html lang="en">
+<script>
+  window.va = window.va || function () {
+    (window.vaq = window.vaq || []).push(arguments);
+  };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,6 +37,7 @@
         <span class="filter-label">BROWSE BY GRADE</span>
         <div class="filter-buttons">
           <button class="filter-button is-active" type="button" data-category="" aria-pressed="true">All kits</button>
+          <button type="button" class="filter-button" data-category="EG" aria-pressed="false">EG</button>
           <button class="filter-button" type="button" data-category="HG" aria-pressed="false">HG</button>
           <button class="filter-button" type="button" data-category="MG" aria-pressed="false">MG</button>
           <button class="filter-button" type="button" data-category="RG" aria-pressed="false">RG</button>
@@ -38,6 +45,12 @@
         </div>
       </div>
     </section>
+
+    <aside class="beta-notice" aria-label="Beta information">
+      <strong>Public beta</strong>
+      <p>Explore our initial selection of 20 Gunpla kits, with pricing from Newtype and Gundam Planet. Prices and availability are manually maintained and may differ from current retailer listings or promotions. Estimated totals include single-kit shipping but exclude taxes.</p>
+      <p>Independent university project; not affiliated with Bandai or Newtype.</p>
+    </aside>
 
     <section id="kit-detail" class="kit-detail" aria-labelledby="detail-title" hidden>
       <button id="detail-close" class="detail-back" type="button">← Back to results</button>
@@ -52,6 +65,17 @@
       </div>
       <p id="results-message" class="results-message" role="status" aria-live="polite">Loading kits…</p>
       <div id="kit-grid" class="kit-grid"></div>
+      <nav id="pagination" class="pagination" aria-label="Search results pages" hidden>
+        <button id="previous-page" class="pagination-button" type="button">
+          ← Previous
+        </button>
+
+        <span id="page-info" aria-live="polite">Page 1 of 1</span>
+
+        <button id="next-page" class="pagination-button" type="button">
+          Next →
+        </button>
+      </nav>
     </section>
   </main>
 

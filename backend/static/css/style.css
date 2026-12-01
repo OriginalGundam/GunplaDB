@@ -90,3 +90,92 @@ h2 { margin: 0; font-size: 25px; letter-spacing: -.7px; }
   margin-top: 6px;
   font-weight: 700;
 }
+
+
+/* Pagination controls */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.pagination-button {
+  padding: 10px 18px;
+  border: 1px solid var(--purple);
+  border-radius: 9px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.pagination-button:hover:not(:disabled) {
+  background: var(--purple-dark);
+  border-color: var(--purple-dark);
+}
+
+.pagination-button:disabled {
+  background: #f4f3f6;
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.pagination-button:focus-visible {
+  outline: 3px solid #a88be0;
+  outline-offset: 3px;
+}
+
+#page-info {
+  min-width: 100px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* Mobile pagination */
+
+@media (max-width: 560px) {
+  .pagination {
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .pagination-button {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  #page-info {
+    min-width: 75px;
+    font-size: 12px;
+  }
+}
+
+/* Public beta and authorized kit imagery */
+.beta-notice { margin: 0 0 24px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--purple-pale); font-size: 13px; line-height: 1.6; }
+.beta-notice strong { color: var(--purple-dark); }
+.beta-notice p { margin: 6px 0 0; }
+.kit-image { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; background: #f6f4f8; border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+.kit-image img { width: 100%; height: 100%; object-fit: contain; }
+.image-placeholder { color: #625b6d; font-size: 12px; }
+#detail-content > .kit-image { max-width: 320px; }
+.price-costs { display: grid; gap: 5px; text-align: right; flex: 0 1 auto; }
+.shipping-value, .last-updated { font-size: 12px; color: var(--muted); }
+.last-updated { display: block; margin-bottom: 6px; }
+.estimated-total { font-size: 14px; }
+.price-item > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .price-item { flex-direction: column; gap: 12px; }
+  .price-costs { text-align: left; }
+  .kit-grid { grid-template-columns: repeat(auto-fit, minmax(min(225px, 100%), 1fr)); }
+}

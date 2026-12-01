@@ -28,3 +28,29 @@ Thumbs.db
 
 # Local utility downloads
 /Downloads for Files/
+# Deployment configuration
+.vercel/
+
+# Database backups
+*.dump
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+
+# Local retailer data and spreadsheets
+*.xlsx
+*.xls
+/Shipping Prices.docx
+
+# Local catalogue imports
+/backend/hg_catalogue.csv
+/backend/remaining_catalogue.csv
+
+# Local retailer import scripts pending review
+/backend/import_newtype.py
+/backend/import_gundam_planet.py
+
+# Unrelated local development files
+/backend/main.cpp

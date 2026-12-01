@@ -19,14 +19,25 @@ def search_gunpla():
     status = request.args.get("status")
     p_bandai = request.args.get("p_bandai")
     variant = request.args.get("variant")
+    # Pagination settings
+    page = max(1, request.args.get("page", default=1, type=int))
 
+    page_sizes = {
+        "HG": 100,
+        "MG": 50,
+        "RG": None,
+        "PG": None,
+        "EG": None
+    }
+
+    per_page = page_sizes.get(category, 100)
     connection = get_connection()
     cursor = connection.cursor()
 
     query = """
         SELECT *
         FROM gunpla
-        WHERE 1=1
+        WHERE is_visible = TRUE
     """
 
     parameters = []
@@ -55,10 +66,32 @@ def search_gunpla():
         query += " AND variant = %s"
         parameters.append(variant.lower() == "true")
 
-    query += " ORDER BY name ASC"
+    # Count all matching kits before pagination
+    count_query = query.replace(
+        "SELECT *", "SELECT COUNT(*)", 1
+    )
 
+    cursor.execute(count_query, parameters)
+    total = cursor.fetchone()[0]
+
+    # Calculate pagination
+    if per_page is not None:
+        total_pages = max(1, (total + per_page - 1) // per_page)
+        page = min(page, total_pages)
+    else:
+        total_pages = 1
+        page = 1
+
+    # Sort consistently, including kits with identical names
+    query += " ORDER BY name ASC, id ASC"
+
+    if per_page is not None:
+        offset = (page - 1) * per_page
+        query += " LIMIT %s OFFSET %s"
+        parameters.extend([per_page, offset])
+
+    query = query.replace("SELECT *", "SELECT id, name, grade, category, p_bandai, variant, status, image_url", 1)
     cursor.execute(query, parameters)
-
     results = cursor.fetchall()
 
     cursor.close()
@@ -75,10 +108,17 @@ def search_gunpla():
             "category": kit[3],
             "p_bandai": kit[4],
             "variant": kit[5],
-            "status": kit[6]
+            "status": kit[6],
+            "image_url": kit[7]
         })
 
-    return jsonify(gunpla)
+    return jsonify({
+        "kits": gunpla,
+        "total": total,
+        "page": page,
+        "per_page": per_page,
+        "total_pages": total_pages
+    })
 
 
 @search_routes.route("/gunpla/<int:gunpla_id>", methods=["GET"])
@@ -95,9 +135,10 @@ def get_gunpla(gunpla_id):
             category,
             p_bandai,
             variant,
-            status
+            status,
+            image_url
         FROM gunpla
-        WHERE id = %s;
+        WHERE id = %s AND is_visible = TRUE;
     """, (gunpla_id,))
 
     kit = cursor.fetchone()
@@ -111,26 +152,29 @@ def get_gunpla(gunpla_id):
         }), 404
 
     cursor.execute("""
-        SELECT
-            stores.name,
-            stores.shipping_fee,
-            price_history.price,
-            price_history.availability,
-            price_history.stock,
-            price_history.product_url,
-            price_history.updated_at
-        FROM price_history
-        JOIN stores
-            ON price_history.store_id = stores.id
-        WHERE price_history.gunpla_id = %s
+        WITH latest AS (
+            SELECT DISTINCT ON (ph.store_id)
+                s.name, s.shipping_fee, ph.price, ph.availability,
+                ph.stock, ph.product_url, ph.updated_at, ph.store_id
+            FROM price_history ph
+            JOIN stores s ON ph.store_id = s.id
+            WHERE ph.gunpla_id = %s AND s.is_enabled = TRUE
+            ORDER BY ph.store_id, ph.updated_at DESC NULLS LAST, ph.id DESC
+        )
+        SELECT name, shipping_fee, price, availability, stock,
+               product_url, updated_at
+        FROM latest
         ORDER BY CASE
-            UPPER(TRIM(price_history.availability))
+            REPLACE(UPPER(TRIM(availability)), '-', ' ')
                 WHEN 'IN STOCK' THEN 1
-                WHEN 'PRE-ORDER' THEN 2
+                WHEN 'PRE ORDER' THEN 2
+                WHEN 'PREORDER' THEN 2
                 WHEN 'OUT OF STOCK' THEN 3
-                ELSE 4
+                WHEN 'DISCONTINUED' THEN 4
+                ELSE 5
             END,
-            price_history.price ASC;
+            (price + shipping_fee) ASC NULLS LAST,
+            name ASC, store_id ASC;
     """, (gunpla_id,))
 
     prices = cursor.fetchall()
@@ -163,6 +207,7 @@ def get_gunpla(gunpla_id):
         "p_bandai": kit[4],
         "variant": kit[5],
         "status": kit[6],
+        "image_url": kit[7],
         "prices": price_list
     })
 
@@ -182,6 +227,7 @@ def get_stores():
             reliability,
             shipping_fee
         FROM stores
+        WHERE is_enabled = TRUE
         ORDER BY name ASC;
     """)
 

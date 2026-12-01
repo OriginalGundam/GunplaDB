@@ -1,0 +1,3 @@
+﻿manual_id,retailer,price,availability,product_url,verified_at,stock
+1004,Test Retailer A,10.99,In-stock,https://example.com/test-kit,2026-12-01T18:00:00+00:00,
+1004,Test Retailer B,11.99,In-stock,https://example.com/test-kit,2026-12-01T18:00:00+00:00,5
